@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String   @unique
+  password    String
+  sleepLogs   SleepLog[]
+  createdAt   DateTime  @default(now())
+
+  @@map("users")
+}
+
+model SleepLog {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  date        DateTime
+  sleepStart  DateTime
+  sleepEnd    DateTime
+  duration    Float    // in hours
+  quality     Int      // 1–10 rating
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([date])
+  @@map("sleep_logs")
+}
+
